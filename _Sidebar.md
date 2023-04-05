@@ -1,0 +1,3 @@
+- [Home](https://github.com/MadLadSquad/UntitledCLIParser/wiki/Home)
+- [Installation and Config]()
+- [Usage]()
