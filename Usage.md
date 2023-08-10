@@ -47,6 +47,7 @@ struct UCLI_Parser_BooleanFlag
     bool* flag;
 };
 ```
+
 1. `longType` - The long name of the argument i.e. `--{longType}`
 2. `shortType` - The short name of the argument i.e. `-{shortType}`. 
 3. `flag` - A boolean pointer that points to the boolean which will be set when this argument is encountered. Depending on the bool flipping setting, it may flip the bool, which might introduce strange behaviour if the same argument is encountered 2 times in a command
