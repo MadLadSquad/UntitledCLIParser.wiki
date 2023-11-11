@@ -17,28 +17,28 @@ parser.setUnknownArgumentCallback([](const char* name, void* data) -> void {
 ```
 the `name` parameter is the name of the argument, while the `data` argument is a `void*`, that's passed to the function via the last argument of `setUnknownArgumentCallback`
 
-### Changing the delimeter
-In most cases, the delimeter for arguments is `-`, however, you can change it by calling the `setDelimiter` function like this:
+### Changing the delimiter
+In most cases, the delimiter for arguments is `-`, however, you can change it by calling the `setDelimiter` function like this:
 ```cpp
 parser.setDelimiter('/');
 ```
 
 ### Setting to Windows mode
-Some applications use Windows style arguments, which use `/` as the delimeter. Windows mode doesn't support bunding of short arguments like this `-abCDef`, however. To use Windows mode call the `setArgumentStyleWindows` function and set the delimeter to `/`:
+Some applications use Windows style arguments, which use `/` as the delimiter. Windows mode doesn't support bundling of short arguments like this `-abCDef`, however. To use Windows mode call the `setArgumentStyleWindows` function and set the delimiter to `/`:
 ```cpp
 parser.setDelimiter('/');
 parser.setArgumentStyleWindows(true);
 ```
 
 ### Boolean flipping
-By default all boolean arguments are set to true, when the argument is encountered, you can change this behaviour to flip the boolean instead, using the `setBooleanFlipping` function like this:
+By default, all boolean arguments are set to true, when the argument is encountered, you can change this behaviour to flip the boolean instead, using the `setBooleanFlipping` function like this:
 ```cpp
 parser.setBooleanFlipping(true);
 ```
 
 ## Providing data to the parser
 ### Boolean flag
-To add a boolean flag to the parser create an array of type `UCLI_Parser_BooleanFlag` then fill the members of the array. The struct looks like this:
+To add a boolean flag to the parser create an array of type `UCLI_Parser_BooleanFlag` then fill the array with your data. The struct looks like this:
 ```cpp
 struct UCLI_Parser_BooleanFlag
 {
@@ -124,7 +124,7 @@ struct UCLI_Parser_BooleanFlagWithFunc
 ```
 The first 2 arguments are the regular short and long names. `additionalData` is a `void*` pointing to additional data you want your function to have access to(this can be null).
 
-Finally the `func` function pointer is the function that's going to be called and has the following signature `void(UCLI_Parser_BooleanFlagWithFunc*)`
+Finally, the `func` function pointer is the function that's going to be called and has the following signature `void(UCLI_Parser_BooleanFlagWithFunc*)`
 
 ### Pair
 A pair is an argument like this: `--this=SomeDataHere`
@@ -176,7 +176,7 @@ The `additionalData` field is a `void*`, which points to any additional data you
 The `func` field is a function pointer with the following signature: `void(UCLI_Parser_PairWithFunc*, const char*)` where the first argument is the struct containing the function pointer, and the second the value of the pair
 
 ### Array flags
-Finally, ther library also provides support for array flags i.e. flags like these `--arr a b c d e f`, where `a` to `f` are part of an array. To create flags like this, create an array of type `UCLI_Parser_ArrayFlag` like this:
+Finally, the library also provides support for array flags i.e. flags like these `--arr a b c d e f`, where `a` to `f` are part of an array. To create flags like this, create an array of type `UCLI_Parser_ArrayFlag` like this:
 ```cpp
 UCLI_Parser_ArrayFlag arrayFlags[4] = 
 {
@@ -233,7 +233,7 @@ The first 2 fields are the standard argument names, the 3rd is a `void*` pointin
 The 4th argument is the function of type `UCLI_Parser_ArrayFlagFunc`, which evaluates to a function with the following signature `void(UCLI_Parser_ArrayFlag*, char**, size_t)`, where the first argument is the struct containing the function, the second is the array of strings and the third, the size of the array
 
 ### Setting the default array
-By default an application will have a default array, already set up that will do nothing. This is there in cases like this: `./app a b c d e f`. You can change this by calling the `setDefaultArray` function, like this:
+By default, an application will have a default array, already set up that will do nothing. This is there in cases like this: `./app a b c d e f`. You can change this by calling the `setDefaultArray` function, like this:
 ```cpp
 parser.setDefaultArray(nullptr, [](UCLI_Parser_ArrayFlag*, char** args, size_t size) -> void 
 {
