@@ -14,4 +14,4 @@ To enable Unicode support, define the `UCLI_COMPILE_WITH_UTF_SUPPORT` macro and 
 compile the `ThirdParty/utfcpp` library. Make sure to also provide include directories in such way, 
 as to have `#include "utf8.h"` be a valid directive.
 
-Users of CMake can enable unicode support using the `WITH_UTF8` option.
+Users of CMake can enable Unicode support using the `WITH_UTF8` option. Additionally, you need to enable the `BUILD_VARIANT_VENDOR` option if not using a system install of `utfcpp`.
