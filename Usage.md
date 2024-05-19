@@ -270,6 +270,15 @@ parser.parse(argc, argv,
              pairs, 2,
              nullptr, 0);
 ```
+You can also use the overload of `parse` that takes `std::vector` that looks like this:
+```cpp
+void parse(int argc, char** argv,
+           const std::vector<ArrayFlag>& arrayFlags = {},
+           const std::vector<BooleanFlag>& booleanFlags = {},
+           const std::vector<BooleanFlagWithFunc>& booleanFlagsWithFunc = {},
+           const std::vector<Pair>& pairs = {},
+           const std::vector<PairWithFunc>& pairsWithFunc = {}) noexcept;
+```
 
 # C API
 The C API is basically the same as the C++ API, except that it doesn't use a class to handle functions. It looks like this:
