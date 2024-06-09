@@ -2,11 +2,11 @@
 To use the C++ API, include the `CLIParser.hpp` header. This will include the entire library, except for the C API.
 
 ## Setting up and configuring the parser
-The `Parser` class is placed under the `UCLI` namespace. First, create an instance and initialize it like this:
+The `Parser` class is placed under the `UCLI` namespace. First, create an instance and initialise it like this:
 ```cpp
 UCLI::Parser parser{}
 ```
-You can also call the `init` member function to initialize it.
+You can also call the `init` member function to initialise it.
 
 ### Unknown arguments
 You can provide a callback, that will be called when an unknown argument is found. To do this, call the `setUnknownArgumentCallback` function like this:
