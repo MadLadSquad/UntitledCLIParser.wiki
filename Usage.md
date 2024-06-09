@@ -2,20 +2,20 @@
 To use the C++ API, include the `CLIParser.hpp` header. This will include the entire library, except for the C API.
 
 ## Setting up and configuring the parser
-The `Parser` class is placed under the `UCLI`. First, create an instance and initialize it like this:
+The `Parser` class is placed under the `UCLI` namespace. First, create an instance and initialize it like this:
 ```cpp
 UCLI::Parser parser{}
 ```
-you can also call the `init` member function to initialize it.
+You can also call the `init` member function to initialize it.
 
 ### Unknown arguments
-You can provide a callback, that will be called when an unknown argument is found. To do this call the `setUnknownArgumentCallback` function like this:
+You can provide a callback, that will be called when an unknown argument is found. To do this, call the `setUnknownArgumentCallback` function like this:
 ```cpp
 parser.setUnknownArgumentCallback([](const char* name, void* data) -> void {
     std::cout << "Unknown argument: "<< name << std::endl;
 }, nullptr);
 ```
-the `name` parameter is the name of the argument, while the `data` argument is a `void*`, that's passed to the function via the last argument of `setUnknownArgumentCallback`
+The `name` parameter is the name of the argument, while the `data` argument is a `void*`, that's passed to the function via the last argument of `setUnknownArgumentCallback`.
 
 ### Changing the delimiter
 In most cases, the delimiter for arguments is `-`, however, you can change it by calling the `setDelimiter` function like this:
@@ -31,14 +31,14 @@ parser.setArgumentStyleWindows(true);
 ```
 
 ### Boolean flipping
-By default, all boolean arguments are set to true, when the argument is encountered, you can change this behaviour to flip the boolean instead, using the `setBooleanFlipping` function like this:
+By default, all boolean arguments are set to true, when the argument is encountered, you can change this behaviour to flip the boolean instead, using the `setBooleanFlipping` function, like this:
 ```cpp
 parser.setBooleanFlipping(true);
 ```
 
 ## Providing data to the parser
 ### Boolean flag
-To add a boolean flag to the parser create an array of type `UCLI_Parser_BooleanFlag` then fill the array with your data. The struct looks like this:
+To add a boolean flag to the parser, create an array of type `UCLI_Parser_BooleanFlag`, then fill the array with your data. The struct looks like this:
 ```cpp
 struct UCLI_Parser_BooleanFlag
 {
@@ -49,8 +49,8 @@ struct UCLI_Parser_BooleanFlag
 ```
 
 1. `longType` - The long name of the argument i.e. `--{longType}`
-2. `shortType` - The short name of the argument i.e. `-{shortType}`. 
-3. `flag` - A boolean pointer that points to the boolean which will be set when this argument is encountered. Depending on the bool flipping setting, it may flip the bool, which might introduce strange behaviour if the same argument is encountered 2 times in a command
+2. `shortType` - The short name of the argument i.e. `-{shortType}`.
+3. `flag` - A boolean pointer that points to the boolean which will be set when this argument is encountered. Depending on the bool flipping setting, it may flip the bool, which might introduce strange behaviour, if the same argument is encountered 2 times in a command
 
 Using this code, we can create a couple of boolean arguments:
 ```cpp
@@ -77,10 +77,10 @@ UCLI_Parser_BooleanFlag booleanFlags[] =
     },
 };
 ```
-scroll down to the "Parsing" section, to learn how you can pass this to the parser
+Scroll down to the "Parsing" section, to learn how you can pass this to the parser.
 
 ### Boolean flag with function
-You can also enable boolean flags with function. These flags should be stored in an array of type `UCLI_Parser_BooleanFlagWithFunc`, like this:
+You can also enable boolean flags with a function. These flags should be stored in an array of type `UCLI_Parser_BooleanFlagWithFunc`, like this:
 ```cpp
 UCLI_Parser_BooleanFlagWithFunc flags[] =
 {
@@ -129,7 +129,7 @@ Finally, the `func` function pointer is the function that's going to be called a
 ### Pair
 A pair is an argument like this: `--this=SomeDataHere`
 
-The parser can also parse pairs like this. To do this, simply create an array of type `UCLI_Parser_Pair` and initialize it like this:
+The parser can also parse pairs like this. To do this, simply create an array of type `UCLI_Parser_Pair` and initialise it like this:
 ```cpp
 UCLI_Parser_Pair pairs[2] = 
 {
@@ -304,7 +304,7 @@ void UCLI_Parser_cleanupPairs(struct UCLI_Parser_Pair* pairs, size_t pairsSize);
 ```
 as you can see the functions are the same, except that their first argument is a pointer to a struct of type `UCLI_Parser_Data`. This struct is used to store the data of the parser and members should not be accessed.
 
-The only actual difference between the C and C++ API is initializing the parser. To initialize the parser in the C API, simply create a new variable of type `UCLI_Parser_Data` and call `UCLI_Parser_init` on it, like this:
+The only actual difference between the C and C++ API is initializing the parser. To initialise the parser in the C API, simply create a new variable of type `UCLI_Parser_Data` and call `UCLI_Parser_init` on it, like this:
 ```cpp
 struct UCLI_Parser_Data data;
 UCLI_Parser_init(&data);
