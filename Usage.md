@@ -14,6 +14,8 @@ public:
     Parser& setArrayDelimiter(char delimiter) noexcept;
     Parser& setFlagPrefix(char prefix) noexcept;
 
+    Parser& setBoolToggle(bool bToggle) noexcept;
+
     Parser& pushCommand(const Command& command) noexcept;
     Parser& pushFlag(const Flag& flag) noexcept;
 
@@ -99,6 +101,9 @@ By default, we use `,` as the delimiter for inline array arguments(`--files=file
 
 ### Flag prefix
 If you don't want to use the `-` character for flags, you can change the flag prefix character using the `UCLI::Parser::setFlagPrefix(char)` function.
+
+### Boolean toggling
+By default we set boolean arguments to `true` if they are encountered and not assigned to explicitly. However, you can change this behavior to toggling the boolean instead using the `UCLI::Parser::setBoolToggle()` function.
 
 ## Parsing
 Once you have configured the parser, simply run `UCLI::Parser::parse(int, char**)`. Once this function returns, you can use the replaced data from your provided schema.
