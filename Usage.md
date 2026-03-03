@@ -1,19 +1,34 @@
+# General overview
+The library works based on a tree of commands and flags. A command a CLI argument that modifies the behaviour of the application or of a previous command, while a flag modifies the behaviour of the application.
+
+Commands have long and short names, a data type, a callback function and a list of subcommands and flags. Flags also have long and short names, a data type and a callback function but do not have any subflags or subcommands, they are always owned by a command. 
+
+This architecture allows you to build complex chains of commands and flags that can satisfy the needs of any complex application with a CLI interface, while also having an elegant declarative API that works across both C and C++ seamlessly.
+
 # C++ API
 First, create an instance of the `UCLI::Parser` class which looks like this:
 ```cpp
-class Parser
+class MLS_PUBLIC_API Parser
 {
 public:
     Parser() noexcept = default;
-
     Parser& setHelpHeader(const char* header) noexcept;
     Parser& setHelpFooter(const char* footer) noexcept;
+    // Set to true by default
     Parser& setUseGeneratedHelp(bool bUseGeneratedHelp) noexcept;
+    // Set to 2 by default
     Parser& setHelpSubcommandIndentationSpaces(size_t indentSpaces) noexcept;
 
-    Parser& setArrayDelimiter(char delimiter) noexcept;
+    // The default is `-`
     Parser& setFlagPrefix(char prefix) noexcept;
+    // The default is `,`
+    Parser& setArrayDelimiter(char delimiter) noexcept;
 
+    // By default, we use strict mode where the default argument/command is called and directly exits. Lenient mode
+    // replaces calls to invalid commands/flags with the default argument/flag command instead without exiting.
+    Parser& useLenientMode(bool bUseLenientMode) noexcept;
+
+    // Whether to toggle boolean arguments or to set them to true. The default behaviour is to set them to true
     Parser& setBoolToggle(bool bToggle) noexcept;
 
     Parser& pushCommand(const Command& command) noexcept;
@@ -23,28 +38,37 @@ public:
     Parser& pushDefaultFlag(const Flag& flag) noexcept;
 
     Parser& parse(int argc, char** argv) noexcept;
-    Parser& release() noexcept;
-    ~Parser() noexcept;
-};
-```
 
-## Commands
-Commands are arguments like `help` or `h`. They can have subcommands and flags. A command looks like this:
+    Parser& release() noexcept;
+
+    ~Parser() noexcept;
+}
+```
+You can now configure the parser, push commands and flags, and when ready, run the `parse` function on your main function's arguments of `int argc, char** argv` to parse all command line input.
+
+> [!CAUTION]
+> In some cases, the parser may allocate memory on the heap that may need to be cleaned up after it finishes parsing. The destructor of the class handles cleanup automatically but for cases where you may want to reuse the same instance, you can clean up that memory by calling the `release()` function.
+
+## Pushing commands and flags
+Once you have created an instance of your parser, you need to push some commands and flags. To do that, use the `pushCommand(const Command&)` and `pushFlag(const Flag&)` functions respectively.
+
+### Commands
+Commands are defined like this:
 ```cpp
-struct UCLI_Command
+typedef struct UCLI_Command
 {
     const char* longName;
     char shortName;
     const char* description;
 
-    char** defaultValues;
+    const char** defaultValues;
     size_t defaultValuesCount;
 
     union
     {
         struct
         {
-            char** stringValues;
+            const char** stringValues;
             size_t stringValuesCount;
         } stringValues;
         bool* boolValue;
@@ -59,56 +83,148 @@ struct UCLI_Command
 
     UCLI_CommandEvent callback;
     void* context;
-};
+
+    bool useLiteralFlags;
+} UCLI_Command;
 ```
-The members are as follows:
+Each command has a long and short name. To disable the long or short names for the command respectively, you can set them to `nullptr` and `0` respectively.
 
-- `longName` - The long name of the command(`help`). Set to `nullptr` to not use it
-- `shortName` - The short name of the command(`h`). Set to `\0` to not use it
-- `description` - A description of the command. Used only if you're using the generated help message
-- `defaultValues` & `defaultValuesCount` - An array of default value strings that will be set in case no value is assigned to the given command. Boolean commands are not covered, due to them already having a default value
-- `type` - Your command type. One of `UCLI_COMMAND_TYPE_VOID`, `UCLI_COMMAND_TYPE_BOOL`, `UCLI_COMMAND_TYPE_STRING` or `UCLI_COMMAND_TYPE_ARRAY`.
-- Data:
-  - `boolType` - If the type is set to `UCLI_COMMAND_TYPE_BOOL` this value will be toggled if the command is run
-  - `stringValues` & `stringValuesCount` - A list of string values that is filled if the command type is `UCLI_COMMAND_TYPE_STRING` or `UCLI_COMMAND_TYPE_ARRAY`
-- `callback` - A callback function that is called when the command is selected
-- `context` - A `void*` to a user-defined context variable
-- `subcommands` & `subcommandsCount` - A list of child commands
-- `flags` & `flagsCount` - A list of child flags
+The `description` field is used by the built-in help command to show a helpful description of what the command does.
 
-Top-level commands can be added using the `UCLI::Parser::pushCommand` function.
+The `defaultValues` and `defaultValuesCount` array is used to provide default values when the command is a string or array command and no values are specified. These fields are optional and they can be set to `nullptr` and `0`.
 
-If a command is unrecognised, we use the default command. Use the `UCLI::Parser::pushDefaultCommand()` function to set the default command.
+The `boolValue` is a boolean pointer that is used when the command is of type boolean. If the pointer is valid then it is either enabled or toggled when the command is run, otherwise nothing is done and only the callback for the command is called.
 
-> [!WARNING]
-> If the default command is not set and you have stated that you use the generated help command, then the default command will automatically be set to the help command
+The `stringValues` struct containing the `stringValues` and `stringValuesCount` variables is filled when the command is of type string or array. These fields are set by the parser, so there is no need to initialize them by default.
 
-## Flags
-Flags are arguments which start with a `-`. For example `--flag`, `-f` or `-faBcD`.
+The `type` field defines the type of the command as a value of the `UCLI::CommandType` enum. The enum looks like this:
+```cpp
+typedef enum UCLI_CommandType
+{
+    UCLI_COMMAND_TYPE_VOID = 0,
+    UCLI_COMMAND_TYPE_BOOL = 0,
+    UCLI_COMMAND_TYPE_STRING = 1,
+    UCLI_COMMAND_TYPE_ARRAY = 2
+} UCLI_CommandType;
+```
 
-Flags have the same structure as commands and are pushed using their respective functions. The only difference is that flags cannot have child commands and child flags of their own.
+The `callback` field is a function pointer which takes a `const UCLI::Command*`(or a `const UCLI::Flag*` for flags) and returns a result of the enum type `UCLI::CallbackResult`. This callback is called when the argument is encountered and parsed. The result enum looks like this:
+```cpp
+typedef enum UCLI_CallbackResult
+{
+    UCLI_CALLBACK_RESULT_OK = 0,
+    UCLI_CALLBACK_RESULT_PREMATURE_EXIT = 1,
+} UCLI_CallbackResult;
+```
+If your callback returns `UCLI_CALLBACK_RESULT_PREMATURE_EXIT` the library exits directly and does not call the callbacks for any subsequent commands. This is intended for use with commands such as `--help`.
 
-## Configuration
-### Help
-The library supports automatically generating a help message from your command schema. It is accessible using the `-h`/`--help` flags and `help`/`h` commands.
+> [!TIP]
+> In many cases you may not want to provide a callback function, however not providing one will result in an invalid pointer access bug on our part. To fix this, initialize your callback function with `UCLI_EMPTY_FLAG_CALLBACK` and `UCLI_EMPTY_COMMAND_CALLBACK` for flags and commands respectively.
 
-We automatically generate these commands by default, though you can control whether we generate this command using the `setUseGeneratedHelp(bool)` method.
+The `context` field is a `void*` which can be set by the user to point to any additional context data that may be useful to access in the command's callback function.
 
-We also allow you to print a header and a footer for your help message using the `setHelpHeader(const char*)` and `setHelpFooter(const char*)` respectively.
+The `useLiteralFlags` boolean controls whether flags can be interpreted literally for string and array commands. Refer to [Behaviour and edge cases](https://github.com/MadLadSquad/UntitledCLIParser/wiki/Behaviour-and-edge-cases) for more information on when this is useful.
 
-### Array delimiter
-By default, we use `,` as the delimiter for inline array arguments(`--files=file1,file2,file3`), however you are free to change the delimeter using the `setArrayDelimeter(const char*)` command;
+Commands can have subcommands. They are stored using the `subcommands` and `subcommandsCount` fields.
 
-### Flag prefix
-If you don't want to use the `-` character for flags, you can change the flag prefix character using the `UCLI::Parser::setFlagPrefix(char)` function.
+Commands can own their own layer of command-specific flags. They are stored using the `flags` and `flagsCount` fields.
 
-### Boolean toggling
-By default we set boolean arguments to `true` if they are encountered and not assigned to explicitly. However, you can change this behavior to toggling the boolean instead using the `UCLI::Parser::setBoolToggle()` function.
+> [!TIP]
+> Because the `subcommands` and `flags` fields are of type `UCLI::Command*` and `UCLI::Flag*` respectively, you would normally need to create an array of subcommands or flags before setting these pointers.
+>
+> Fortunately, we provide the `UCLI_MAKE_FLAG_ARRAY` and `UCLI_MAKE_COMMAND_ARRAY` macros, which allow you to construct an array of commands or flags from an initializer list diretly in your top level command's initializer list. For example:
+> ```cpp
+> parser.pushCommand({
+>     .longName = "build",
+>     ...
+>
+>     .subcommands = UCLI_MAKE_COMMAND_ARRAY(
+>         {
+>             ...
+>             .flags = UCLI_MAKE_FLAG_ARRAY(
+>                 {
+>                     ...
+>                 }
+>             ),
+>             .flagsCount = 1,
+>         },
+>         {
+>             ...
+>         }
+>     ),
+>     .subcommandsCount = 2,
+> 
+>     .flags = UCLI_MAKE_FLAG_ARRAY(
+>         {
+>              ...
+>         },
+>         {
+>             ...
+>         }
+>     ),
+>     .flagsCount = 2
+> });
+> ```
 
-## Parsing
-Once you have configured the parser, simply run `UCLI::Parser::parse(int, char**)`. Once this function returns, you can use the replaced data from your provided schema.
+> [!TIP]
+> Similar to the macros in the previous tip, you can also use the `UCLI_MAKE_STRING_ARRAY` macro to create an array of `const char*` for initializing the `defaultValues` array in the same fashion.
 
-Once you are done using the data provided by your `UCLI::Parser` instance, you can run `UCLI::Parser::release()` or wait until the parser goes out of scope to automatically free all data through the destructor.
+### Flags
+Flags have almost all of the same fields as commands, without the subcommand and child flag arrays. The only field that flags have that commands don't is the `priority` field.
+
+When a command like this is called: `./app hello --flag-1 --flag-2` where the 2 flags belong to the same command there may be special cases where a flag that is called should be called before any other flag. The `priority` field is a number of type `size_t` which defines the sorting priority of each flag's callback.
+
+Flags are sorted in descending order.
+
+> [!CAUTION]
+> The priority field is divided into 2 number ranger. From `0` to `SIZE_MAX / 2` flags sorted in descending order at the command depth of the given flag. If the priority is between `SIZE_MAX / 2` and `SIZE_MAX`, then the flag is moved to the front of the callback queue and is sorted in descending order based on priority again. This is useful for commands like `--help` that need the highest priority when used from anywhere but it also means that there can be some bugs in your application if you're not careful enough.
+
+> [!TIP]
+> For flags like `--help` you should set the priority to the maximum value of `SIZE_MAX`.
+
+## Default commands and flags
+The default command and default flag are called when an unrecognized command or flag is encountered. They are of the same `UCLI::Command` and `UCLI::Flag` types, but no additional parsing is done, thus the only important fields that need to be filled are the `callback` function and the `context` pointer.
+
+You can set the default command and flag with the `pushDefaultCommand(const Command&)` and `pushDefaultFlag(const Flag&)` functions respectively.
+
+> [!TIP]
+> The priority field also affects default flags. It's recommended that you set the priority to `SIZE_MAX` for flags like `--help` where we the parser should quit directly.
+
+> [!CAUTION]
+> If default flag or command is set, they will be set as null internally. If you're using the built-in help message function your default command or flag will be the built-in help message.
+
+## Customizing the parser
+### Built-in help message
+By default, we enable using the built-in help message. This means that the parser will insert a `help` command and a global `--help` flag that will automatically print the commands and flags tree of your application.
+
+You can decide whether you want to use this command using the `setUseGeneratedHelp` function.
+
+Subcommands are printend with additional indentation. You can change the indentation using the `setHelpSubcommandIndentationSpaces(size_t spaces)` function. By default, we set it to `2`.
+
+Most applications' help messages have an information header that describes the application and a footer that informs the user about the application's license and copyright holder. You can use the `setHelpHeader(const char*)` and `setHelpFooter(const char*)` functions to set them.
+
+> [!NOTE]
+> We enable this feature by default.
+
+> [!CAUTION]
+> When the built-in help message is enabled the parser will replace the default command and flag with the built-in help command and flag as long as the default command and flag are not set to `nullptr`.
+
+### Tokenizer settings
+By default, we use the `-` character for flags. You can change this character using the `setFlagPrefix(char)` function.
+
+By default, the array item separator when setting the value of an argument using the assignment syntax(`--flag=a,b,c,d`) is set to `,`. You can change this character using the `setArrayDelimiter(char)` function.
+
+### Strict and lenient mode
+By default, the parser runs in strict mode. This means that if an invalid argument is found, we will quit parsing, run the default command/flag and not run anything else.
+
+For applications that don't want to quit directly, you can enable lenient mode, where each invalid command/flag is replaced with a call to the default command/flag and all commands are then executed.
+
+You can enable lenient mode using the `useLenientMode(bool)` function.
+
+### Boolean behaviour
+By default we set boolean arguments to true if encountered, however, you can change the behaviour to toggle the boolean instead using the `setBoolToggle(bool)` function.
 
 # C API
-The C API is the same as the C++ API, except the C API prefixes all functions with `UCLI_Parser_` and you need to allocate and free a parser instance manually using the `UCLI_Parser_init()` and `UCLI_Parser_free()` functions.
+The C API is the same as the C++ API, except that the `UCLI::Parser` class is replaced by the `UCLI_Parser` opaque handle. To construct the parser, call the `UCLI_Parser_init()` function which will return a handle to your parser. When you are ready to free the parser's memory call `UCLI_Parser_free(UCLI_Parser*)` and provide the parser handle.
+
+All functions are the same between APIs, except that they accept a parser handle as their first argument and are all prefixed with `UCLI_Parser_`.
