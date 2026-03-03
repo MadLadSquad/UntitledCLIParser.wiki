@@ -170,7 +170,7 @@ Commands can own their own layer of command-specific flags. They are stored usin
 > Similar to the macros in the previous tip, you can also use the `UCLI_MAKE_STRING_ARRAY` macro to create an array of `const char*` for initializing the `defaultValues` array in the same fashion.
 
 ### Flags
-Flags have almost all of the same fields as commands, without the subcommand and child flag arrays. The only field that flags have that commands don't is the `priority` field.
+Flags have almost all of the same fields as commands, without the subcommand and child flag arrays. The only field that is exclusive to flags is the `priority` field.
 
 When a command like this is called: `./app hello --flag-1 --flag-2` where the 2 flags belong to the same command there may be special cases where a flag that is called should be called before any other flag. The `priority` field is a number of type `size_t` which defines the sorting priority of each flag's callback.
 
