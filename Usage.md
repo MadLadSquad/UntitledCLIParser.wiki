@@ -177,7 +177,7 @@ When a command like this is called: `./app hello --flag-1 --flag-2` where the 2 
 Flags are sorted in descending order.
 
 > [!CAUTION]
-> The priority field is divided into 2 number ranger. From `0` to `SIZE_MAX / 2` flags sorted in descending order at the command depth of the given flag. If the priority is between `SIZE_MAX / 2` and `SIZE_MAX`, then the flag is moved to the front of the callback queue and is sorted in descending order based on priority again. This is useful for commands like `--help` that need the highest priority when used from anywhere but it also means that there can be some bugs in your application if you're not careful enough.
+> The priority field is divided into 2 number ranges. From `0` to `SIZE_MAX / 2` flags sorted in descending order at the command depth of the given flag. If the priority is between `SIZE_MAX / 2` and `SIZE_MAX`, then the flag is moved to the front of the callback queue and is sorted in descending order based on priority again. This is useful for commands like `--help` that need the highest priority when used from anywhere but it also means that there can be some bugs in your application if you're not careful enough.
 
 > [!TIP]
 > For flags like `--help` you should set the priority to the maximum value of `SIZE_MAX`.
