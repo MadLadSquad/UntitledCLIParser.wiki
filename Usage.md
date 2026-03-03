@@ -228,3 +228,18 @@ By default we set boolean arguments to true if encountered, however, you can cha
 The C API is the same as the C++ API, except that the `UCLI::Parser` class is replaced by the `UCLI_Parser` opaque handle. To construct the parser, call the `UCLI_Parser_init()` function which will return a handle to your parser. When you are ready to free the parser's memory call `UCLI_Parser_free(UCLI_Parser*)` and provide the parser handle.
 
 All functions are the same between APIs, except that they accept a parser handle as their first argument and are all prefixed with `UCLI_Parser_`.
+
+# Internal fields
+## The `_internal_ctx_` field
+Both flags and commands have an `_internal_ctx_` field of type `char*`. This field is set to `nullptr` most of the time, but when the command is the default command, this field is set to the name of the current command. This is useful for commands like `--help`, which allow show an error message when an unrecognized command is found.
+
+## The `_internal_parent` field
+The `_internal_parent` field is only present in commands and is a pointer to the parent command in the command chain. This is used to navigate the command chain to find flags higher command depths.
+
+## The `stringValues._internal_` field
+This field is an anonymous struct that contains the following booleans:
+
+- `_bFreeStringValues` - whether to free the outer `stringValues` pointer(the array)
+- `_bFreeInnerStringValues` - whether to free the inner contents of the `stringValues` array
+
+
