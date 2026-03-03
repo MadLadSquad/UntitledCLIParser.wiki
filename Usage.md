@@ -130,7 +130,7 @@ Commands can have subcommands. They are stored using the `subcommands` and `subc
 Commands can own their own layer of command-specific flags. They are stored using the `flags` and `flagsCount` fields.
 
 > [!TIP]
-> Because the `subcommands` and `flags` fields are of type `UCLI::Command*` and `UCLI::Flag*` respectively, you would normally need to create an array of subcommands or flags before setting these pointers.
+> Because the `subcommands` and `flags` fields are of type `UCLI::Command*` and `UCLI::Flag*` respectively, you would normally need to create an array of subcommands or flags before setting these pointers. This is tedious and can make your code unreadable.
 >
 > Fortunately, we provide the `UCLI_MAKE_FLAG_ARRAY` and `UCLI_MAKE_COMMAND_ARRAY` macros, which allow you to construct an array of commands or flags from an initializer list diretly in your top level command's initializer list. For example:
 > ```cpp
