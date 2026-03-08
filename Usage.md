@@ -224,6 +224,14 @@ You can enable lenient mode using the `useLenientMode(bool)` function.
 ### Boolean behaviour
 By default we set boolean arguments to true if encountered, however, you can change the behaviour to toggle the boolean instead using the `setBoolToggle(bool)` function.
 
+## Calling the built-in help command from other commands
+In many cases you might want to show the help message again in valid commands, for example if your command fails.
+
+You can do this by calling the `UCLI::Parser::helpCommand` static member functions or their C equivalent which are postfixed with `F` and `C` for `Flag` and `Command` respectively. 
+
+> [!CAUTION]
+> Make sure you set the `context` pointer of your command to be equal to your current parser instance before calling these functions, since they depend on internal calls.
+
 # C API
 The C API is the same as the C++ API, except that the `UCLI::Parser` class is replaced by the `UCLI_Parser` opaque handle. To construct the parser, call the `UCLI_Parser_init()` function which will return a handle to your parser. When you are ready to free the parser's memory call `UCLI_Parser_free(UCLI_Parser*)` and provide the parser handle.
 
