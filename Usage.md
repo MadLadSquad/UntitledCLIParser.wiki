@@ -93,6 +93,14 @@ The `description` field is used by the built-in help command to show a helpful d
 
 The `defaultValues` and `defaultValuesCount` array is used to provide default values when the command is a string or array command and no values are specified. These fields are optional and they can be set to `nullptr` and `0`.
 
+> [!TIP]
+> In many cases you might want to tell if you're using the default values. Since we directly copy the pointer and count without any
+> additional processing, you can set the `defaultValuesCount` value to some known value that you can check against later
+
+> [!TIP]
+> Want to show hints for what each positional argument of your command does? Set the hint strings as default arguments of the command and
+> use the tip from above to differentiate between the default and real values.
+
 The `boolValue` is a boolean pointer that is used when the command is of type boolean. If the pointer is valid then it is either enabled or toggled when the command is run, otherwise nothing is done and only the callback for the command is called.
 
 The `stringValues` struct containing the `stringValues` and `stringValuesCount` variables is filled when the command is of type string or array. These fields are set by the parser, so there is no need to initialize them by default.
