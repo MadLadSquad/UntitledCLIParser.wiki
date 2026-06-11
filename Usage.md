@@ -42,7 +42,7 @@ public:
     Parser& release() noexcept;
 
     ~Parser() noexcept;
-}
+};
 ```
 You can now configure the parser, push commands and flags, and when ready, run the `parse` function on your main function's arguments of `int argc, char** argv` to parse all command line input.
 

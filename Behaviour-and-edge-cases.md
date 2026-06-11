@@ -26,7 +26,7 @@ We also support the following short arguments:
 The following edge cases are handled by defaulting to enabling/toggling the flag:
 
 - `bool=`/`--bool=`
-- `bool --flag`/`bool --flag`
+- `bool --flag`/`--bool --flag`
 
 ## String arguments
 String arguments are arguments that receive a string value. For example: `git config user.name my_name`, where `user.name` is a string argument.

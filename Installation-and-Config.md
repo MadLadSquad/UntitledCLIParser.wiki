@@ -1,4 +1,4 @@
-Installing the library is simple. Simply include all source files and compile them statically into your project.
+Installing the library is straightforward. Simply include all source files and compile them statically into your project.
 
 Alternatively, you can use the provided `CMakeLists.txt` file and compile it as a library from there.
 
